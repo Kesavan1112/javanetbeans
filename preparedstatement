@@ -1,0 +1,152 @@
+package preparedstatement;
+
+import java.sql.*;
+import java.util.Scanner;
+
+public class Preparedstatement {
+
+    private static final String url = "jdbc:derby://localhost:1527/studentdetail";
+    private static final String user = "jmc";
+    private static final String password = "pass";
+
+    //create a database connection
+    private static Connection getconnection() throws SQLException {
+        return DriverManager.getConnection(url, user, password);
+
+    }
+//helper method to handle sql excecution and printing results
+
+    private static void executeQuery(String query, String... params) {
+        try (Connection conn = getconnection();
+                PreparedStatement pstmt = conn.prepareStatement(query)) {
+            for (int i = 0; i < params.length; i++) {
+                pstmt.setString(i + 1, params[i]);
+
+            }
+            int rowsaffected = pstmt.executeUpdate();
+            System.out.println(rowsaffected > 0 ? "operation sucessfully." : "no data affected");
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+
+        }
+    }
+
+//insert a student 
+    public static void insertstudent(Scanner scanner) {
+        System.out.print("enter student regno:");
+        String regno = scanner.nextLine();
+        System.out.print("enter student name: ");
+        String name = scanner.nextLine();
+        System.out.println("enter student department:");
+        String department = scanner.nextLine();
+        System.out.println("enter student email:");
+        String email = scanner.nextLine();
+        String insertsql = "insert into students(regno,name,department,email)values(?,?,?,?)";
+        executeQuery(insertsql, regno, name, department, email);
+
+    }
+//update a student's data
+
+    public static void updatestudent(Scanner scanner) {
+        System.out.print("enter student regno:");
+        String regno = scanner.nextLine();
+        System.out.print("enter student name: ");
+        String name = scanner.nextLine();
+        System.out.println("enter student department:");
+        String department = scanner.nextLine();
+        System.out.println("enter student email:");
+        String email = scanner.nextLine();
+        String updatesql = "update students set name=?,department=?,email=? where regno=?";
+        executeQuery(updatesql, name, department, email, regno);
+    }
+//delete a student
+
+    public static void deletestudent(Scanner scanner) {
+        System.out.print("enetre student regno to delete:");
+        String regno = scanner.nextLine();
+        String deletesql = "delete from students where regno=?";
+        executeQuery(deletesql, regno);
+    }
+
+//display all students
+public static void displaystudent()
+{
+String selectsql="select* from students";
+try(Connection conn=getconnection();
+Statement stmt=conn.createStatement();
+ResultSet rs=stmt.executeQuery(selectsql))
+{boolean found=false;
+while(rs.next()){
+found=true;
+System.out.println("regno:"+rs.getString("regno")+"name:"+rs.getString("name")+"department:"+rs.getString("department")+",emailk:"+rs.getString("email"));
+}
+if(!found)System.out.println("no students found");
+}catch(SQLException e){
+e.printStackTrace();
+}
+}
+//search fpr a student by name
+
+public static void searchstudentbyname(Scanner scanner){
+System.out.print("enter student name to search:");
+String name=scanner.nextLine();
+String searchsql="select * from students where name like?";
+try(Connection conn=getconnection();
+            PreparedStatement pstmt=conn.prepareStatement(searchsql)){
+pstmt.setString(1,"%"+name+"%");
+try(ResultSet rs=pstmt.executeQuery()){boolean found=false;
+while(rs.next()){
+found=true;
+System.out.println("regno:"+rs.getString("regno")+"name:"+rs.getString("name")+"department:"+rs.getString("department")+",emailk:"+rs.getString("email"));
+}
+if(!found)System.out.println("no students found");
+}
+}
+catch(SQLException e){
+e.printStackTrace();
+}
+}
+
+
+
+
+
+
+    public static void main(String[] args) 
+    {
+       Scanner scanner=new Scanner(System.in);
+boolean running=true;
+while(running)
+{
+System.out.println("\n student database menu:");
+System.out.println("1.insert student");
+System.out.println("2.update student");
+System.out.println("3.delete student");
+System.out.println("4.display all student");
+System.out.println("5.search student by name");
+System.out.println("6.Exit");
+System.out.print("choose an option:");
+int choice=scanner.nextInt();
+scanner.nextLine();//consume the newline
+switch(choice){
+    case 1:
+        insertstudent(scanner);
+        break;
+    case 2:updatestudent(scanner);break;
+    case 3:deletestudent(scanner);break;
+    case 4:displaystudent();break;
+    case 5:searchstudentbyname(scanner);
+break;
+    case 6:System.out.println("exiting the program");
+running =false;
+break;
+default:System.out.println("invalid option.please try again");
+}
+    }
+scanner.close();
+} 
+
+
+
+}
